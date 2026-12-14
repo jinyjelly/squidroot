@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>제곱근과 실수로 오징어게임 통과하기</title>
+<style>
+:root{--pink:#ed1b76;--teal:#13b5a8;--bg:#0b0b10;--card:#171722;--line:#2c2c40;--txt:#f4f4f8;--mute:#9b9bb4;--gold:#ffd36b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#35103a 0,var(--bg) 60%);color:var(--txt);font-family:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;min-height:100vh;line-height:1.55;user-select:none}
+#app{max-width:720px;margin:0 auto;padding:10px 12px 50px}
+#prog{display:flex;gap:6px;margin:4px 0 8px}
+#prog span{flex:1;text-align:center;font-size:20px;padding:4px 0;border-radius:10px;background:#15151f;border:1px solid var(--line);opacity:.55;transition:.3s}
+#prog span.done{opacity:1;background:#0d2e2c;border-color:var(--teal)}
+#prog span.now{opacity:1;border-color:var(--pink);box-shadow:0 0 12px rgba(237,27,118,.6)}
+#timer{height:24px;margin-bottom:6px}
+.tbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.tbar b{display:block;height:100%;background:var(--teal);transition:width 1s linear}
+.tbar.low b{background:var(--pink)}
+.ttxt{font-size:12px;color:var(--mute);text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.45);animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{margin:0 0 6px;font-size:21px}
+h3{margin:14px 0 6px;font-size:15px;color:#ffd1e3}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 8px;font-size:15px}
+.hud span{font-size:13px;color:var(--mute)}
+.story{color:#dcdcec;background:#11111a;border-left:4px solid var(--pink);padding:9px 13px;border-radius:6px;margin:10px 0;font-size:14px}
+.say{color:#ffe08a;margin:8px 0;font-size:14px}
+.big{font-size:52px;text-align:center;margin:4px 0}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--pink);color:#fff;border:0;border-radius:12px;padding:13px 22px;font-size:16px;font-weight:700;margin-top:12px;box-shadow:0 4px 0 #9b0f4d}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9b0f4d}
+.btn.alt{background:var(--teal);box-shadow:0 4px 0 #0b7f76;color:#04211f}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--mute);box-shadow:none}
+.btn.wide{width:100%}
+.scene{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.scene.flash::after{content:'';position:absolute;inset:0;background:rgba(255,0,60,.55);animation:fl .6s forwards}
+@keyframes fl{to{opacity:0}}
+.song{text-align:center;font-size:20px;font-weight:800;min-height:34px;margin:8px 0;color:#ffe08a;letter-spacing:1px}
+.song.red{color:#ff4d7d}
+.qbox{background:#11111a;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.qrow{display:flex;gap:10px;align-items:center}
+.qrow .fg{width:34%;min-width:110px}
+.qrow .fg svg{width:100%;height:auto;background:#0d0d14;border-radius:8px}
+.qrow .qt{flex:1;font-size:15px;font-weight:600}
+.choices{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.choices button{flex:1;min-width:80px;padding:13px 6px;border-radius:10px;border:1px solid var(--line);background:#1d1d2c;color:var(--txt);font-size:17px;font-weight:700}
+.choices button:active{background:var(--pink)}
+.choices.locked button{opacity:.45}
+input[type=text],input[type=number]{width:100%;background:#10101a;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px 13px;font-size:17px;font-family:inherit;user-select:text}
+input:focus{outline:2px solid var(--pink)}
+.err{color:#ff7aa8;min-height:22px;margin-top:6px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1;min-width:100px}
+.fig{width:100%;display:block;background:#0d0d14;border-radius:10px}
+.figs{display:flex;gap:8px}
+.figs svg{flex:1;min-width:0;width:50%;background:#0d0d14;border-radius:10px}
+.hearts{font-size:18px;letter-spacing:2px}
+.bar{height:12px;background:#2a2a3c;border-radius:6px;overflow:hidden}
+.bar b{display:block;height:100%;transition:width .4s}
+.glass{display:flex;gap:10px;margin:10px 0}
+.glass button{flex:1;padding:16px 8px;border-radius:12px;border:2px solid #7fd6e8;background:rgba(127,214,232,.14);color:#e9fbff;font-size:19px;font-weight:800;position:relative;overflow:hidden}
+.glass button::after{content:'';position:absolute;left:-30%;top:0;width:30%;height:100%;background:rgba(255,255,255,.25);transform:skewX(-20deg)}
+.glass button.sel{background:rgba(237,27,118,.35);border-color:var(--pink)}
+.tug{width:100%;padding:18px;font-size:24px;border-radius:16px;border:0;background:linear-gradient(#ff4d8f,#c0125d);color:#fff;font-weight:900;box-shadow:0 6px 0 #7d0a3b;touch-action:manipulation}
+.tug:active{transform:translateY(4px);box-shadow:0 2px 0 #7d0a3b}
+.mb{display:inline-block;width:18px;height:18px;border-radius:50%;margin:1px;box-shadow:inset -2px -3px 4px rgba(0,0,0,.35)}
+.pile{min-height:40px;padding:6px;background:#10101a;border-radius:10px;text-align:center}
+canvas{touch-action:none;border-radius:14px;display:block;width:100%;height:auto;background:#241a10;border:1px solid var(--line)}
+.cert{border:3px double var(--gold);border-radius:14px;padding:18px 12px;text-align:center;background:linear-gradient(#211a0c,#16120a)}
+.cert .nm{font-size:26px;font-weight:900;color:var(--gold);margin:4px 0}
+.small{font-size:13px;color:var(--mute)}
+.red{color:#ff6b9a}.grn{color:#58e0c6}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.bossHit{animation:bh .5s}
+@keyframes bh{25%{transform:translateX(10px);filter:brightness(2.5)}50%{transform:translateX(-8px)}75%{transform:translateX(6px)}}
+@keyframes fall{to{transform:translateY(180px);opacity:0}}
+.fallAv{animation:fall .8s ease-in forwards}
+.avopt{display:flex;gap:10px;justify-content:center;margin:8px 0}
+.avopt button{width:44px;height:44px;border-radius:50%;border:3px solid transparent}
+.avopt button.sel{border-color:#fff}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.bob{animation:bob .5s infinite}
+@keyframes pulse{50%{opacity:.5}}
+.pulse{animation:pulse 1s infinite}
+#mbtn{position:fixed;right:12px;bottom:12px;z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#15151fcc;color:#fff;font-size:20px}
+.meter{position:relative;height:36px;background:#1d1d2c;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin:12px 0}.meter .zone{position:absolute;top:0;bottom:0;background:rgba(19,181,168,.65)}.meter .cur{position:absolute;top:0;bottom:0;width:8px;background:#fff;box-shadow:0 0 10px #fff;border-radius:4px}
+</style>
+</head>
+<body>
+<button id="mbtn" onclick="Music.toggle()" aria-label="음악 켜기/끄기">🔊</button>
+<div id="app">
+  <div id="prog"></div>
+  <div id="timer"></div>
+  <div id="stage"></div>
+</div>
+
+<script>
+/* ================= 공통 ================= */
+const S={fails:0,id:'',name:'',color:'#3b5bdb',t0:0,t1:null,done:0,iv:[],to:[],raf:0,tmr:null,undo:[]};
+const $=s=>document.querySelector(s);
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pad=n=>String(n).padStart(2,'0');
+const setI=(f,t)=>{const i=setInterval(f,t);S.iv.push(i);return i};
+const setT=(f,t)=>{const i=setTimeout(f,t);S.to.push(i);return i};
+function stopTimer(){Music.rush(false);clearInterval(S.tmr);S.tmr=null;const t=$('#timer');if(t)t.innerHTML=''}
+function cleanup(){S.iv.forEach(clearInterval);S.to.forEach(clearTimeout);S.iv=[];S.to=[];cancelAnimationFrame(S.raf);S.undo.forEach(f=>{try{f()}catch(e){}});S.undo=[];stopTimer()}
+function startTimer(sec,onOut){
+  stopTimer();let left=sec;
+  const draw=()=>{Music.rush(left<=10);$('#timer').innerHTML=`<div class="tbar ${left<=10?'low':''}"><b style="width:${left/sec*100}%"></b></div><div class="ttxt">제한 시간 ${left}초</div>`};
+  draw();
+  S.tmr=setInterval(()=>{left--;if(left<=0){stopTimer();onOut()}else draw()},1000);
+}
+const ICONS=['🌺','🍪','🪢','⚪','🪟','🦑'];
+function setProg(){
+  $('#prog').innerHTML=ICONS.map((ic,i)=>`<span class="${i<S.done?'done':i===S.done?'now':''}">${ic}</span>`).join('');
+}
+function show(html,card=true){
+  cleanup();
+  $('#stage').innerHTML=card?`<div class="card">${html}</div>`:html;
+  setProg();window.scrollTo(0,0);
+}
+/* 효과음 */
+let AC=null;
+function tone(f,d,type='sine',v=.1,delay=0){
+  if(typeof Music!=='undefined'&&!Music.on)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+    o.connect(g);g.connect(AC.destination);const t=AC.currentTime+delay;
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d);
+  }catch(e){}
+}
+function sfx(k){
+  if(k==='ok'){tone(660,.12,'triangle');tone(880,.2,'triangle',.1,.12)}
+  else if(k==='bad'){tone(220,.2,'sawtooth',.09);tone(150,.35,'sawtooth',.09,.18)}
+  else if(k==='click'){tone(520,.05,'square',.04)}
+  else if(k==='tap'){tone(300+Math.random()*80,.05,'square',.04)}
+  else if(k==='siren'){tone(900,.15,'square',.08);tone(600,.2,'square',.08,.16)}
+  else if(k==='crack'){tone(120,.2,'sawtooth',.12);tone(90,.3,'square',.08,.1)}
+  else if(k==='hit'){tone(180,.12,'square',.12);tone(520,.2,'triangle',.1,.08)}
+  else if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.11,i*.14))}
+}
+/* ---------- 배경음악 (WebAudio로 직접 합성한 오리지널 곡) ---------- */
+const Music=(()=>{
+  let ctx=null,master=null,mode='none',tm=null,step=0,nx=0,mul=1,nb=null;
+  const api={on:true};
+  try{if(localStorage.getItem('squidMute')==='1')api.on=false}catch(e){}
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  const init=()=>{
+    if(ctx)return true;
+    try{
+      ctx=AC||new (window.AudioContext||window.webkitAudioContext)();AC=ctx;
+      master=ctx.createGain();master.gain.value=api.on?.32:0;master.connect(ctx.destination);
+      nb=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      return true;
+    }catch(e){return false}
+  };
+  const osc=(t,f,d,type='sine',v=.2,lp=0)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+    o.connect(g);let out=g;
+    if(lp){const fl=ctx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;g.connect(fl);out=fl}
+    out.connect(master);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.03,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.start(t);o.stop(t+d+.05);
+  };
+  const kick=t=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);
+    g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+.25);
+  };
+  const nz=(t,d,v,hp)=>{
+    const s=ctx.createBufferSource();s.buffer=nb;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=hp;
+    const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+d);
+  };
+  const P=[0,3,5,7,10];
+  const pent=(base,i)=>base+P[i%5]+12*Math.floor(i/5);
+  const M={
+    menu:{bpm:66,f:(s,t)=>{
+      if(s%32===0){osc(t,hz(33),3.8,'sine',.35,300);osc(t,hz(40),3.8,'sine',.2,300)}
+      if(s%4===0&&Math.random()<.55)osc(t,hz(pick([69,72,76,64,67])),1.4,'triangle',.12,2400);
+    }},
+    g1g:{bpm:112,f:(s,t)=>{
+      const mel=[72,0,76,0,79,76,72,0,74,0,77,0,81,77,74,0];const n=mel[s%16];
+      if(n)osc(t,hz(n),.35,'triangle',.16,3000);
+      if(s%8===0)osc(t,hz(45),.9,'sine',.22,400);
+    }},
+    g1r:{bpm:90,f:(s,t)=>{
+      if(s%8===0){kick(t);kick(t+.17)}
+      if(s%16===0)osc(t,hz(36),1.6,'sawtooth',.1,200);
+      if(s%2===0)nz(t,.03,.04,6000);
+    }},
+    tense:{bpm:60,f:(s,t)=>{
+      if(s%2===0)osc(t,s%4===0?900:700,.05,'square',.05);
+      if(s%32===0)osc(t,hz(45),4,'sine',.2,400);
+      if(s%16===8&&Math.random()<.6)osc(t,hz(pick([69,72,75])),1.2,'triangle',.08,2000);
+    }},
+    drive:{bpm:112,f:(s,t)=>{
+      if(s%4===0)kick(t);if(s%8===4)nz(t,.12,.18,1500);if(s%2===1)nz(t,.03,.05,7000);
+      const b=[45,45,48,45,43,43,45,48];if(s%2===0)osc(t,hz(b[(s/2)%8]),.2,'sawtooth',.12,500);
+      if(s%16===0)osc(t,hz(69),.5,'square',.05,1500);
+    }},
+    marble:{bpm:92,f:(s,t)=>{
+      const sw=(s%2)?.03:0;
+      if(s%3===0||s%5===0)osc(t+sw,hz(pent(57,Math.floor(Math.random()*8))),.18,'triangle',.14,2500);
+      if(s%8===0)osc(t,hz(45),.5,'sine',.25,400);
+    }},
+    bridge:{bpm:72,f:(s,t)=>{
+      if(s%16===0){osc(t,hz(81),2.5,'sine',.07,3000);osc(t,hz(88),2.5,'sine',.05,3000)}
+      if(s%8===0){kick(t);kick(t+.2)}
+      if(Math.random()<.12)osc(t,hz(pick([93,96,100])),.6,'sine',.06,6000);
+      if(s%32===0)osc(t,hz(33),4,'sine',.3,250);
+    }},
+    boss:{bpm:128,f:(s,t)=>{
+      if(s%4===0)kick(t);if(s%8===4)nz(t,.14,.22,1200);if(s%2===1)nz(t,.03,.05,7000);
+      const b=[45,45,45,48,45,45,52,50];if(s%2===0)osc(t,hz(b[(s/2)%8]),.18,'sawtooth',.14,600);
+      if(s%16===0){[69,72,76].forEach(n=>osc(t,hz(n),.4,'square',.04,1800))}
+      if(s%16===10)osc(t,hz(67),.3,'square',.05,1800);
+    }},
+    win:{bpm:116,f:(s,t)=>{
+      const a=[60,64,67,72,67,64,62,67,71,74,71,67,60,64,67,72];
+      osc(t,hz(a[s%16]),.25,'triangle',.16,3500);
+      if(s%8===0){osc(t,hz(48),.9,'sine',.25,500);osc(t,hz(55),.9,'sine',.15,500)}
+      if(s%4===2)nz(t,.03,.04,7000);
+    }}
+  };
+  const tick=()=>{
+    if(!ctx||!api.on||mode==='none'||!M[mode]||ctx.state!=='running')return;
+    const m=M[mode],sd=60/m.bpm/4/mul;
+    if(nx<ctx.currentTime)nx=ctx.currentTime+.05;
+    while(nx<ctx.currentTime+.15){try{m.f(step,nx)}catch(e){}step++;nx+=sd}
+  };
+  api.set=m=>{
+    if(m===mode)return;
+    mode=m;step=0;nx=0;
+    if(!init())return;
+    if(!tm)tm=setInterval(tick,30);
+  };
+  api.rush=b=>{mul=b?1.3:1};
+  api.toggle=()=>{
+    api.on=!api.on;
+    try{localStorage.setItem('squidMute',api.on?'0':'1')}catch(e){}
+    if(init()){master.gain.setTargetAtTime(api.on?.32:0,ctx.currentTime,.05);if(api.on&&ctx.state==='suspended')ctx.resume()}
+    const b=document.getElementById('mbtn');if(b)b.textContent=api.on?'🔊':'🔇';
+  };
+  api.state=()=>ctx?ctx.state:'none';api.time=()=>ctx?ctx.currentTime:0;api.mode=()=>mode;
+  const wake=()=>{if(init()&&ctx.state==='suspended'&&api.on)ctx.resume()};
+  ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,wake,{passive:true}));
+  document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(api.on)ctx.resume()});
+  return api;
+})();
+
+/* 통과 / 탈락 */
+function passScreen(title,line,next,btn='다음 게임으로'){
+  sfx('win');Music.set('win');window.__next=next;
+  show(`<div class="big">🎉</div><h2 class="grn" style="text-align:center">${title}</h2><div class="story">${line}</div><button class="btn alt wide" onclick="__next()">${btn}</button>`);
+}
+function failScreen(title,line,retry,why=''){
+  sfx('bad');Music.set('menu');S.fails++;window.__retry=retry;
+  show(`<div class="big shake">💥</div><h2 class="red" style="text-align:center">${title}</h2><div class="story">${line}</div>${why?`<p class="small">${why}</p>`:''}<button class="btn wide" onclick="__retry()">다시 도전한다</button>`);
+}
+
+/* ================= 그림 ================= */
+function avatar(x,y,s=1,flip=1,color){
+  color=color||S.color;
+  const num=(S.id||'0456').slice(-3);
+  return `<g transform="translate(${x},${y}) scale(${s*flip},${s})">
+   <ellipse cx="0" cy="1" rx="11" ry="3" fill="rgba(0,0,0,.3)"/>
+   <rect x="-6" y="-14" width="5" height="14" rx="2" fill="#222"/><rect x="1" y="-14" width="5" height="14" rx="2" fill="#222"/>
+   <rect x="-9" y="-32" width="18" height="21" rx="5" fill="${color}"/>
+   <rect x="-12" y="-31" width="5" height="15" rx="2.5" fill="${color}"/><rect x="7" y="-31" width="5" height="15" rx="2.5" fill="${color}"/>
+   <rect x="-5" y="-30" width="10" height="7" rx="1.5" fill="#fff" opacity=".9"/>
+   <text x="0" y="-24.3" font-size="5.5" font-weight="900" fill="#222" text-anchor="middle">${num}</text>
+   <circle cx="0" cy="-39" r="8" fill="#f2c9a0"/>
+   <path d="M-8,-40 A8,8 0 0 1 8,-40 Q0,-45 -8,-40Z" fill="#2b1d16"/>
+   <circle cx="3" cy="-38" r="1" fill="#222"/>
+  </g>`;
+}
+function fig(h,v,c){
+  return `<svg viewBox="0 0 240 170"><polygon points="30,140 200,140 30,30" fill="rgba(237,27,118,.15)" stroke="#fff" stroke-width="2.5"/>
+  <polyline points="30,124 46,124 46,140" fill="none" stroke="#fff" stroke-width="2"/>
+  <text x="115" y="162" fill="#ffe08a" font-size="19" font-weight="700" text-anchor="middle">${h}</text>
+  <text x="12" y="92" fill="#ffe08a" font-size="19" font-weight="700" text-anchor="middle">${v}</text>
+  <text x="134" y="72" fill="#7fe9d8" font-size="19" font-weight="700" text-anchor="middle">${c}</text></svg>`;
+}
+function sqFig(a,b,c){
+  return `<svg viewBox="0 -90 320 310">
+  <polygon points="110,110 210,110 110,30" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="2"/>
+  <polygon points="110,110 210,110 210,210 110,210" fill="rgba(19,181,168,.4)" stroke="#fff"/>
+  <polygon points="110,110 110,30 30,30 30,110" fill="rgba(237,27,118,.35)" stroke="#fff"/>
+  <polygon points="210,110 110,30 190,-70 290,10" fill="rgba(255,208,107,.35)" stroke="#fff"/>
+  <text x="160" y="170" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">${a}</text>
+  <text x="70" y="78" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">${b}</text>
+  <text x="238" y="36" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">${c}</text>
+  <text x="100" y="126" fill="#ddd" font-size="16" text-anchor="end">A</text><text x="216" y="122" fill="#ddd" font-size="16">B</text><text x="100" y="26" fill="#ddd" font-size="16" text-anchor="end">C</text></svg>`;
+}
+function semiFig(){
+  return `<svg viewBox="0 0 300 230">
+  <polygon points="110,60 230,170 110,170" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="2"/>
+  <polyline points="110,154 126,154 126,170" fill="none" stroke="#fff"/>
+  <path d="M110,170 A55,55 0 0 0 110,60" fill="rgba(237,27,118,.35)" stroke="#fff"/>
+  <path d="M110,170 A60,60 0 0 0 230,170" fill="rgba(19,181,168,.4)" stroke="#fff"/>
+  <text x="170" y="214" fill="#ffe08a" font-size="20" font-weight="700" text-anchor="middle">AC = 8</text>
+  <text x="46" y="122" fill="#ffe08a" font-size="20" font-weight="700" text-anchor="middle">AB = 6</text>
+  <text x="98" y="186" fill="#ddd" font-size="15" text-anchor="end">A</text><text x="100" y="56" fill="#ddd" font-size="15" text-anchor="end">B</text><text x="238" y="176" fill="#ddd" font-size="15">C</text></svg>`;
+}
+function hibiscus(cx,cy,r,fill='#ff4d8f'){
+  let s='';
+  for(let i=0;i<5;i++){s+=`<ellipse cx="${cx}" cy="${cy-r*.62}" rx="${r*.5}" ry="${r*.68}" fill="${fill}" transform="rotate(${i*72} ${cx} ${cy})"/>`}
+  return s+`<circle cx="${cx}" cy="${cy}" r="${r*.25}" fill="#a3103f"/><circle cx="${cx}" cy="${cy}" r="${r*.1}" fill="#ffd36b"/>`;
+}
+/* 유클리드 증명 그림 (step 1~4 강조) */
+function euclidFig(step){
+  const hi=(n,fillOn,fillOff)=>step>=n?fillOn:fillOff;
+  return `<svg viewBox="-10 -20 360 330">
+  <polygon points="100,220 180,220 180,300 100,300" fill="${step>=2?'rgba(19,181,168,.55)':'rgba(19,181,168,.15)'}" stroke="#fff"/>
+  <polygon points="100,70 20,70 20,220 100,220" fill="${step>=4?'rgba(237,27,118,.5)':'rgba(237,27,118,.15)'}" stroke="#fff"/>
+  <polygon points="100,70 250,-10 330,140 180,220" fill="${step>=4?'rgba(255,208,107,.55)':'rgba(255,208,107,.15)'}" stroke="#fff"/>
+  <polygon points="100,220 100,70 180,220" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="2.5"/>
+  ${step===3?'<polygon points="100,70 180,220 180,300" fill="rgba(255,255,255,.5)" stroke="#ffd36b" stroke-width="3" class="pulse"/>':''}
+  <polyline points="100,206 114,206 114,220" fill="none" stroke="#fff" stroke-width="2"/>
+  ${step===1?'<line x1="100" y1="220" x2="180" y2="220" stroke="#ffd36b" stroke-width="5" class="pulse"/>':''}
+  <text x="66" y="148" fill="#ffe08a" font-size="17" font-weight="700" text-anchor="middle">15</text>
+  <text x="166" y="140" fill="#7fe9d8" font-size="17" font-weight="700">17</text>
+  <text x="140" y="238" fill="#ffe08a" font-size="17" font-weight="700" text-anchor="middle">${step<=1?'?':'8'}</text>
+  <text x="140" y="268" fill="#fff" font-size="13" text-anchor="middle">□ACED</text>
+  <text x="58" y="190" fill="#fff" font-size="12" text-anchor="middle">□ABIH</text>
+  <text x="215" y="85" fill="#fff" font-size="13" text-anchor="middle">□BFGC</text>
+  <text x="90" y="236" fill="#ddd" font-size="14" text-anchor="end">A</text><text x="92" y="66" fill="#ddd" font-size="14" text-anchor="end">B</text>
+  <text x="186" y="216" fill="#ddd" font-size="14">C</text><text x="186" y="304" fill="#ddd" font-size="14">E</text><text x="92" y="304" fill="#ddd" font-size="14" text-anchor="end">D</text>
+  </svg>`;
+}
+/* 문제 생성기 (제곱근과 실수) */
+const SQ=[4,9,16,25,36,49,64,81,100,121,144,169];
+const NS=[2,3,5,6,7,8,10,11,12,13,14,15,17,18,19,20];
+const IRR=['√2','√3','√5','√6','√7','√8','√10','√11','√12','√13','π'];
+const RAT=['√4','√9','√16','√25','√36','√49','0.5','1/3','−2','0.25','√(1/4)','√0.01'];
+function numFig(big,sub=''){
+  const L=String(big).length,fs=L>14?18:L>9?24:L>6?30:46;
+  return `<svg viewBox="0 0 240 130"><rect x="10" y="10" width="220" height="110" rx="14" fill="#1b1730" stroke="#ed1b76" stroke-width="3"/>
+  <text x="120" y="${sub?72:78}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#ffe08a">${big}</text>
+  ${sub?`<text x="120" y="102" text-anchor="middle" font-size="14" fill="#7fe9d8">${sub}</text>`:''}</svg>`;
+}
+function qGen(){
+  const r=Math.random();
+  const done=(text,ok,list,fg='')=>{const ch=shuffle(list);return {fig:fg,text,choices:ch.map(String),ok:ch.indexOf(String(ok))}};
+  if(r<.2){
+    const n=pick(SQ),k=Math.sqrt(n),ok='±'+k;
+    const w=shuffle([String(k),'−'+k,'±'+n]).slice(0,2);
+    return done(`${n}의 제곱근은?`,ok,[ok,...w],numFig(n,'제곱근은?'));
+  }
+  if(r<.4){
+    const n=pick(SQ),k=Math.sqrt(n);
+    return done(`√${n}의 값은?`,k,[String(k),'±'+k,'−'+k],numFig('√'+n,'값은?'));
+  }
+  if(r<.55){
+    const v=Math.floor(Math.random()*3);
+    if(v===0){const k=2+Math.floor(Math.random()*8);return done(`√((−${k})²)의 값은?`,k,[String(k),'−'+k,'±'+k],numFig(`√((−${k})²)`,'값은?'))}
+    const m=pick(NS);
+    if(v===1)return done(`(−√${m})²의 값은?`,m,[String(m),'−'+m,'√'+m],numFig(`(−√${m})²`,'값은?'));
+    return done(`(√${m})²의 값은?`,m,[String(m),'√'+m,String(m*m)],numFig(`(√${m})²`,'값은?'));
+  }
+  if(r<.75){const ok=pick(IRR);const c=shuffle(RAT).slice(0,2);return done('다음 중 무리수인 것은?',ok,[ok,...c])}
+  if(r<.85){const ok=pick(RAT);const c=shuffle(IRR).slice(0,2);return done('다음 중 유리수인 것은?',ok,[ok,...c])}
+  const n=pick(NS),k=Math.round(Math.sqrt(n));
+  return done(`√${n}과 ${k} 중 더 큰 수는?`,n>k*k?'√'+n:String(k),['√'+n,String(k),'같다'],numFig(`√${n} ? ${k}`,'어느 쪽이 클까?'));
+}
+function qHtml(q,fn){
+  return `<div class="qrow">${q.fig?`<div class="fg">${q.fig}</div>`:''}<div class="qt">${q.text}</div></div>
+  <div class="choices" id="choices">${q.choices.map((c,i)=>`<button onclick="${fn}(${i})">${c}</button>`).join('')}</div>`;
+}
+
+/* ================= 시작 ================= */
+function intro(){
+  S.done=0;Music.set('menu');
+  show(`<svg viewBox="0 0 360 220" style="width:100%;border-radius:12px;display:block">
+   <defs><linearGradient id="nt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0f3a"/><stop offset="1" stop-color="#7a1646"/></linearGradient></defs>
+   <rect width="360" height="220" fill="url(#nt)"/>
+   <circle cx="290" cy="45" r="24" fill="#ffe9b0"/><circle cx="300" cy="40" r="22" fill="#2f1040"/>
+   ${Array.from({length:22},(_,i)=>`<circle cx="${(i*47+13)%360}" cy="${(i*31+7)%110}" r="${i%3?.8:1.4}" fill="#fff" opacity=".7"/>`).join('')}
+   <path d="M0,170 Q60,130 130,160 T250,150 T360,165 V220 H0Z" fill="#1a0a24"/>
+   <circle cx="105" cy="85" r="30" fill="none" stroke="#ff4d8f" stroke-width="7"/>
+   <polygon points="180,52 215,112 145,112" fill="none" stroke="#ff4d8f" stroke-width="7" stroke-linejoin="round"/>
+   <rect x="225" y="58" width="52" height="52" fill="none" stroke="#ff4d8f" stroke-width="7"/>
+   <text x="180" y="150" text-anchor="middle" fill="#fff" font-size="22" font-weight="900">제곱근과 실수 서바이벌</text>
+   <text x="180" y="176" text-anchor="middle" fill="#ffd36b" font-size="13">√49 = 7</text>
+   <rect x="20" y="186" width="320" height="24" rx="12" fill="rgba(0,0,0,.35)"/>
+   <text x="180" y="203" text-anchor="middle" fill="#fff" font-size="12">6개의 게임을 통과하라</text>
+  </svg>
+  <h2 style="text-align:center;margin-top:12px">'제곱근과 실수'로<br>오징어게임 통과하기</h2>
+  <div class="story">오늘은 오징어게임이다. 6개의 게임을 모두 통과하면 우승! 수학 실력으로 살아남아라.</div>
+  <ul class="small" style="margin:6px 0;padding-left:18px"><li>게임마다 실제로 직접 플레이합니다 (탭·터치·드래그).</li><li>탈락해도 같은 게임에 다시 도전할 수 있습니다.</li><li>종이와 연필을 준비하세요. 계산기는 금지!</li></ul>
+  <button class="btn wide" onclick="contract()">게임 참가하기</button>`);
+}
+function contract(){
+  sfx('click');
+  show(`<h2>게임에 참여하시겠습니까?</h2>
+  <div class="story">힘든 하루를 마치고 지친 몸을 이끌고 귀가하던 당신에게 낯선 아저씨가 다가와 게임을 제안한다. "저하고 게임 한판 하실래요?"</div>
+  <svg viewBox="0 0 320 150" style="width:100%;display:block">
+   <g transform="rotate(-4 160 75)"><rect x="40" y="15" width="240" height="120" rx="8" fill="#fbf4e4" stroke="#caa" stroke-width="2"/>
+   <circle cx="100" cy="75" r="22" fill="none" stroke="#ed1b76" stroke-width="6"/>
+   <polygon points="160,52 185,96 135,96" fill="none" stroke="#ed1b76" stroke-width="6" stroke-linejoin="round"/>
+   <rect x="200" y="53" width="44" height="44" fill="none" stroke="#ed1b76" stroke-width="6"/>
+   <text x="160" y="125" text-anchor="middle" font-size="11" fill="#555">제곱근과 실수 6단계 게임 초대장</text></g></svg>
+  <h3>계약조건</h3>
+  <p style="font-size:14px;margin:4px 0">1항. 6단계 게임을 모두 통과한 사람에게는 우승 인증서가 주어진다.<br>2항. 게임에 참가하게 되면 중도에 그만 둘 수 없다.<br>3항. 과반수가 동의해도 게임은 중지되지 않는다.</p>
+  <p class="say">"그런데 이미 당신이 초대장을 받는 순간 게임은 자동으로 시작되었다네."</p>
+  <button class="btn wide" onclick="card()">참가한다</button>`);
+}
+function card(){
+  const cols=['#3b5bdb','#7048e8','#e8590c','#0ca678'];
+  const draw=()=>{$('#avprev').innerHTML=avatar(60,86,1.9,1,S.color)};
+  show(`<h2>참가자 등록</h2>
+  <div class="story">초대장 뒷면의 번호로 전화를 거니 학번과 이름을 묻는다. 참가복 색깔도 고르라고 한다.</div>
+  <svg id="avprev" viewBox="0 0 120 100" style="width:130px;display:block;margin:0 auto;background:#10101a;border-radius:12px"></svg>
+  <div class="avopt">${cols.map(c=>`<button style="background:${c}" class="${c===S.color?'sel':''}" onclick="S.color='${c}';card()"></button>`).join('')}</div>
+  <label class="small">4자리 학번</label><input id="sid" type="text" inputmode="numeric" maxlength="4" placeholder="예) 3401" value="${S.id}">
+  <label class="small" style="display:block;margin-top:8px">이름</label><input id="sname" type="text" placeholder="이름" value="${S.name}">
+  <div class="err" id="err"></div>
+  <button class="btn wide" onclick="cardOk()">등록한다</button>`);
+  draw();
+}
+function cardOk(){
+  const id=$('#sid').value.trim(),nm=$('#sname').value.trim();
+  if(!/^\d{4}$/.test(id)){$('#err').textContent='학번은 숫자 4자리로 입력하세요.';return}
+  if(!nm){$('#err').textContent='이름을 입력하세요.';return}
+  S.id=id;S.name=nm;S.t0=Date.now();S.fails=0;sfx('click');pw();
+}
+function pw(){
+  show(`<h2>( ) 꽃이 피었습니다.</h2>
+  <div class="story">전화로 암호를 불러주었는데, 소리가 작아 잘 듣지 못했다. 뭐가 피었다고? ……어릴 적 하던 놀이 제목이지!</div>
+  <svg viewBox="0 0 200 120" style="width:100%;max-width:300px;display:block;margin:0 auto;background:linear-gradient(#ffe1ec,#fff5d6);border-radius:12px">
+   ${hibiscus(100,60,38)}<text x="100" y="112" text-anchor="middle" font-size="11" fill="#7a2a4a">우리나라 꽃 · 8월~10월에 핀다</text></svg>
+  <p style="margin:10px 0 6px">우리나라 꽃이라네. 암호는?</p>
+  <input id="pw" type="text" placeholder="암호 입력">
+  <div class="err" id="err"></div>
+  <button class="btn wide" onclick="pwOk()">입력</button>`);
+}
+function pwOk(){
+  if($('#pw').value.replace(/\s/g,'')==='무궁화'){sfx('ok');g1Intro()}
+  else{sfx('bad');$('#err').textContent='암호가 틀렸습니다. 우리나라 꽃! 어릴 적 놀이 제목을 떠올려 보세요.'}
+}
+
+/* ================= 1. 무궁화 꽃이 피었습니다 ================= */
+function g1Intro(){
+  window.__go=g1;
+  show(`<div class="big">🌺</div><h2 style="text-align:center">첫 번째 게임<br>무궁화 꽃이 피었습니다</h2>
+  <div class="story">깨어난 곳에서는 이미 게임이 시작되고 있었다. 저 멀리 감시 인형이 나무를 보고 서 있다.</div>
+  <ul style="font-size:14px;padding-left:18px">
+   <li>인형이 노래하는 동안 <b>문제를 풀어</b> 앞으로 달려가세요. 정답 하나에 한 걸음!</li>
+   <li>노래가 끝나고 인형이 <b class="red">돌아보면(빨간불)</b> 절대 누르면 안 됩니다. 누르면 <b>출발선으로 되돌아갑니다.</b></li>
+   <li>오답이면 한 걸음 뒤로 밀립니다. <b>12걸음</b>을 가면 통과!</li></ul>
+  <button class="btn wide" onclick="__go()">게임 시작</button>`);
+}
+function g1(){
+  const st={step:0,phase:'green',q:null,busy:false};
+  const X=s=>38+s*(238/12);
+  show(`<div class="hud"><b>① 무궁화 꽃이 피었습니다</b><span id="stp">0 / 12 걸음</span></div>
+  <div class="scene" id="sc"><svg viewBox="0 0 360 200">
+   <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3b48b"/><stop offset="1" stop-color="#fde8c0"/></linearGradient></defs>
+   <rect width="360" height="200" fill="url(#sk)"/><circle cx="70" cy="48" r="24" fill="#fff3c4" opacity=".9"/>
+   <path d="M0,130 Q80,95 170,125 T360,118 V200 H0Z" fill="#e7be86"/>
+   <rect y="140" width="360" height="60" fill="#dba96a"/>
+   ${[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`<line x1="${X(i)}" y1="146" x2="${X(i)}" y2="196" stroke="#b98448" stroke-width="1" stroke-dasharray="3 3"/>`).join('')}
+   <rect x="296" y="140" width="6" height="60" fill="#fff"/><rect x="296" y="140" width="6" height="10" fill="#222"/><rect x="296" y="160" width="6" height="10" fill="#222"/><rect x="296" y="180" width="6" height="10" fill="#222"/>
+   <rect x="338" y="62" width="14" height="86" fill="#6b4226"/><circle cx="345" cy="55" r="32" fill="#4f8a3c"/><circle cx="326" cy="70" r="20" fill="#5aa046"/>
+   <g transform="translate(318,148)">
+    <polygon points="-15,-52 15,-52 24,0 -24,0" fill="#7c4dff"/><path d="M-12,-52 L0,-42 L12,-52Z" fill="#fff"/>
+    <rect x="-22" y="-50" width="8" height="26" rx="4" fill="#7c4dff"/><rect x="14" y="-50" width="8" height="26" rx="4" fill="#7c4dff"/>
+    <g id="dBack"><circle cx="0" cy="-66" r="15" fill="#2b1b17"/><circle cx="0" cy="-84" r="7" fill="#2b1b17"/>${hibiscus(9,-76,7)}</g>
+    <g id="dFront" style="display:none"><circle cx="0" cy="-66" r="15" fill="#f6d5b4"/><path d="M-15,-68 A15,15 0 0 1 15,-68 Q0,-80 -15,-68Z" fill="#2b1b17"/><circle cx="0" cy="-84" r="7" fill="#2b1b17"/>${hibiscus(9,-76,7)}
+     <circle cx="-5.5" cy="-64" r="3.2" fill="#ff1744"/><circle cx="5.5" cy="-64" r="3.2" fill="#ff1744"/><rect x="-4" y="-57" width="8" height="2" rx="1" fill="#a33"/></g>
+   </g>
+   <g id="runner">${avatar(0,0,1.15,1)}</g>
+   <circle id="lamp" cx="26" cy="26" r="14" fill="#2ecc71" stroke="#fff" stroke-width="3"/>
+  </svg></div>
+  <div class="song" id="song">…</div>
+  <div class="qbox" id="qb"></div>`,false);
+  const runner=$('#runner');
+  const move=()=>{runner.setAttribute('transform',`translate(${X(st.step)},${176-st.step*0})`);$('#stp').textContent=st.step+' / 12 걸음'};
+  const nextQ=()=>{st.q=qGen();$('#qb').innerHTML=qHtml(st.q,'g1ans')};
+  const lock=on=>{const c=$('#choices');if(c)c.classList.toggle('locked',on)};
+  const green=()=>{
+    st.phase='green';Music.set('g1g');$('#lamp').setAttribute('fill','#2ecc71');$('#dBack').style.display='';$('#dFront').style.display='none';
+    lock(false);const song=$('#song');song.className='song';
+    const W=['무궁화','꽃이','피었','습니다'];let i=0;const d=rand(420,850);
+    const say=()=>{
+      if(st.phase!=='green')return;
+      if(i<W.length){song.textContent=W.slice(0,i+1).join(' ');i++;setT(say,d)}
+      else setT(red,rand(80,350));
+    };
+    say();
+  };
+  const red=()=>{
+    st.phase='red';Music.set('g1r');$('#lamp').setAttribute('fill','#ff1744');$('#dBack').style.display='none';$('#dFront').style.display='';
+    lock(true);const song=$('#song');song.className='song red';song.textContent='🔴 얼음! 누르지 마!';sfx('siren');
+    setT(green,rand(1700,2600));
+  };
+  const flash=()=>{const sc=$('#sc');sc.classList.remove('flash');void sc.offsetWidth;sc.classList.add('flash')};
+  window.g1ans=i=>{
+    if(st.busy)return;
+    if(st.phase==='red'){
+      st.busy=true;st.step=0;S.fails++;sfx('bad');flash();move();$('#song').textContent='💥 움직임이 포착되었다! 출발선으로!';
+      setT(()=>{st.busy=false},900);return;
+    }
+    if(i===st.q.ok){
+      st.step++;sfx('ok');move();
+      if(st.step>=12){S.done=1;passScreen('아슬아슬하게 통과! 추카추카','(휴~ 통과했다. 탈락하는 줄 알았네)',g2Intro);return}
+    }else{st.step=Math.max(0,st.step-1);sfx('bad');move()}
+    nextQ();lock(st.phase==='red');
+  };
+  move();nextQ();green();
+  startTimer(210,()=>failScreen('탈락! 정신차려','시간이 끝나 버렸다. 싸대기 한 대 맞고 다시 출발선에 선다.',g1Intro,'시간 초과'));
+}
+
+/* ================= 2. 달고나 ================= */
+function g2Intro(){
+  window.__go=g2;
+  show(`<div class="big">🍪</div><h2 style="text-align:center">두 번째 게임<br>달고나 뽑기</h2>
+  <div class="story">달고나에는 <b>√ (근호)</b> 모양과 <b>정사각형</b> 모양이 새겨져 있다. 바늘로 선을 따라 긁어내면 통과!</div>
+  <ul style="font-size:14px;padding-left:18px">
+   <li>먼저 문제를 풀어 알맞은 <b>바늘</b>을 고르세요.</li>
+   <li>화면을 <b>손가락(마우스)으로 드래그</b>해서 모양의 선을 따라 긁으세요.</li>
+   <li>선에서 너무 벗어나면 금이 갑니다. <b>금이 3번</b> 가면 탈락!</li>
+   <li>달고나는 모두 <b>3개</b>입니다.</li></ul>
+  <button class="btn wide" onclick="__go()">게임 시작</button>`);
+}
+function g2(){Music.set('tense');
+  const R=[
+   {q:'달고나에 새겨진 것은 <b>√49</b>. 바늘 번호는 √49의 값과 같아야 한다. √49의 값은?',opts:['7','±7','−7','49'],ok:'7',
+    segs:[[70,190,95,168],[95,168,125,248],[125,248,185,92],[185,92,255,92]],lab:['49',222,132,'#7a4a10',30],
+    fig:'<text x="100" y="105" text-anchor="middle" font-size="56" font-weight="900" fill="#7a4a10">√49</text>'},
+   {q:'달고나에 새겨진 정사각형의 <b>넓이는 81</b>. 바늘 번호는 이 정사각형의 한 변의 길이이다. 한 변의 길이는?',opts:['9','±9','81','3'],ok:'9',
+    segs:[[95,95,225,95],[225,95,225,225],[225,225,95,225],[95,225,95,95]],lab:['넓이 81',160,168,'#7a4a10',22],
+    fig:'<rect x="55" y="25" width="90" height="90" fill="none" stroke="#7a4a10" stroke-width="6"/><text x="100" y="78" text-anchor="middle" font-size="22" font-weight="900" fill="#7a4a10">81</text>'},
+   {q:'달고나에는 <b>한 변의 길이가 1인 정사각형</b>과 그 <b>대각선</b>이 새겨져 있다. 바늘 번호는 대각선의 길이이다. 대각선의 길이는? (피타고라스 정리)',opts:['√2','2','1','√3'],ok:'√2',
+    segs:[[115,115,205,115],[205,115,205,205],[205,205,115,205],[115,205,115,115],[115,205,205,115]],lab:['한 변 = 1',160,242,'#7a4a10',20],
+    fig:'<rect x="55" y="25" width="90" height="90" fill="none" stroke="#7a4a10" stroke-width="6"/><line x1="55" y1="115" x2="145" y2="25" stroke="#7a4a10" stroke-width="6"/>'}
+  ];
+  let ri=0;
+  const outT=()=>failScreen('탈락!','시간이 끝나 달고나가 굳어버렸다.',g2Intro,'시간 초과');
+  const needle=()=>{
+    const r=R[ri];
+    show(`<div class="hud"><b>② 달고나 ${ri+1}/${R.length}</b><span>바늘 고르기</span></div>
+    <div class="scene" style="padding:10px;background:#1a1208"><svg viewBox="0 0 200 140" style="max-width:300px;margin:auto"><circle cx="100" cy="70" r="64" fill="#e0a43c" stroke="#a8721c" stroke-width="5"/>${r.fig}</svg></div>
+    <div class="story" id="ns">${r.q}</div>
+    <div class="choices">${r.opts.map((o,i)=>`<button onclick="g2n(${i})">${o}</button>`).join('')}</div>`);
+    startTimer(200,outT);
+  };
+  const bonus=()=>{
+    const q=qGen();
+    show(`<div class="hud"><b>② 달고나 ${ri+1}/${R.length}</b><span>바늘 점검</span></div><div class="story">바늘 끝이 잘 갈렸는지 점검하는 문제! 맞혀야 달고나를 긁을 수 있다.</div><div class="qbox">${qHtml(q,'g2b')}</div>`);
+    startTimer(200,()=>failScreen('탈락!','시간이 끝나 달고나가 굳어버렸다.',g2Intro,'시간 초과'));
+    window.g2b=i=>{if(i===q.ok){sfx('ok');carve()}else{sfx('bad');bonus()}};
+  };
+  window.g2n=i=>{
+    if(R[ri].opts[i]===R[ri].ok){sfx('ok');bonus()}
+    else{sfx('bad');$('#ns').innerHTML='바늘이 맞지 않는다! <b>√a는 a의 양의 제곱근</b>이고, 길이는 항상 양수이다.'}
+  };
+  function carve(){
+    const r=R[ri];
+    show(`<div class="hud"><b>② 달고나 ${ri+1}/${R.length}</b><span id="cr">금: 0 / 3</span></div>
+    <canvas id="cv" width="320" height="320"></canvas>
+    <div class="bar" style="margin-top:8px"><b id="pg" style="width:0;background:var(--teal)"></b></div>
+    <p class="small" style="margin:6px 0 0;text-align:center">모양의 선을 따라 드래그하세요. 벗어나면 금이 갑니다!</p>`);
+    startTimer(200,outT);
+    const cv=$('#cv'),ctx=cv.getContext('2d');
+    const pts=[];
+    r.segs.forEach(([x1,y1,x2,y2])=>{const L=Math.hypot(x2-x1,y2-y1),n=Math.max(2,Math.round(L/4));for(let i=0;i<=n;i++)pts.push({x:x1+(x2-x1)*i/n,y:y1+(y2-y1)*i/n})});
+    const hit=new Uint8Array(pts.length);let cracks=0,down=false,wasOut=false,done=false;const crk=[];
+    const render=()=>{
+      ctx.clearRect(0,0,320,320);
+      const g=ctx.createRadialGradient(130,120,20,160,160,150);g.addColorStop(0,'#f6c765');g.addColorStop(1,'#d08f2c');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(160,160,150,0,7);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#a8721c';ctx.stroke();
+      ctx.lineWidth=2;ctx.strokeStyle='rgba(120,70,10,.12)';for(let i=1;i<6;i++){ctx.beginPath();ctx.arc(160,160,150-i*22,0,7);ctx.stroke()}
+      ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#9a6014';
+      r.segs.forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()});
+      ctx.fillStyle='#fff3c9';pts.forEach((p,i)=>{if(hit[i]){ctx.beginPath();ctx.arc(p.x,p.y,3.6,0,7);ctx.fill()}});
+      ctx.fillStyle=r.lab[3];ctx.font='900 '+r.lab[4]+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(r.lab[0],r.lab[1],r.lab[2]);
+      ctx.strokeStyle='#c0392b';ctx.lineWidth=2;crk.forEach(c=>{ctx.beginPath();ctx.moveTo(c[0].x,c[0].y);c.slice(1).forEach(q=>ctx.lineTo(q.x,q.y));ctx.stroke()});
+    };
+    const pos=e=>{const b=cv.getBoundingClientRect();return {x:(e.clientX-b.left)*320/b.width,y:(e.clientY-b.top)*320/b.height}};
+    const move=e=>{
+      if(!down||done)return;const q=pos(e);let md=1e9;
+      pts.forEach((p,i)=>{const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<md)md=d;if(d<12)hit[i]=1});
+      if(md>26){
+        if(!wasOut){wasOut=true;cracks++;sfx('crack');
+          const c=[{x:q.x,y:q.y}];for(let i=0;i<5;i++)c.push({x:c[i].x+rand(-14,14),y:c[i].y+rand(-14,14)});crk.push(c);
+          $('#cr').textContent='금: '+cracks+' / 3';
+          if(cracks>=3){done=true;render();setT(()=>failScreen('달고나가 깨졌다!','"으악! 깨져 버렸어." 너무 서두르면 안 된다.',needle,'선을 따라 천천히!'),500);return}
+        }
+      }else if(md<18)wasOut=false;
+      render();
+      const pc=hit.reduce((s,v)=>s+v,0)/hit.length;$('#pg').style.width=Math.min(100,pc*100)+'%';
+      if(pc>=.94){done=true;sfx('ok');ri++;
+        if(ri>=R.length){S.done=2;setT(()=>passScreen('아싸 통과!','모양을 깔끔하게 뽑아냈다. "좀 하는군. 센스가 있어."',g3Intro),400)}
+        else setT(()=>{sfx('win');needle()},600);
+      }
+    };
+    cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);move(e)});
+    cv.addEventListener('pointermove',move);
+    const up=()=>{down=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    render();
+  }
+  needle();
+}
+
+/* ================= 3. 줄다리기 ================= */
+function g3Intro(){
+  window.__go=g3;
+  show(`<div class="big">🪢</div><h2 style="text-align:center">세 번째 게임<br>줄다리기</h2>
+  <div class="story">깊은 절벽 사이에 밧줄이 걸려 있다. 줄다리기는 힘으로만 하는 게 아니다. 머리를 잘 써야 한다.</div>
+  <ul style="font-size:14px;padding-left:18px">
+   <li><b>당겨! 버튼을 연타</b>하면 조금씩 끌려옵니다.</li>
+   <li>하지만 상대팀 힘이 더 세서 연타만으로는 밀립니다. <b>문제를 맞히면 크게 끌어올 수 있어요!</b></li>
+   <li>오답이면 밧줄을 놓쳐 상대에게 밀립니다.</li>
+   <li>깃발이 <b>우리 쪽 절벽 끝</b>에 닿으면 라운드 승리! 모두 <b>3라운드</b>를 이겨야 하고, 갈수록 상대가 세집니다. 반대로 끌려가면 추락!</li></ul>
+  <button class="btn wide" onclick="__go()">게임 시작</button>`);
+}
+function g3(){Music.set('drive');
+  const st={p:0,q:null,t:0,over:false,round:0,lock:0};
+  const BASE=[0.085,0.095,0.105];
+  const team=(x0,col,sym,dir)=>[0,1,2,3].map(i=>{
+    const x=x0+i*dir*20;
+    return `<g transform="translate(${x},128) rotate(${-dir*-12})"><circle cx="0" cy="-34" r="6.5" fill="${col}"/><line x1="0" y1="-27" x2="0" y2="-9" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+    <line x1="0" y1="-9" x2="-5" y2="2" stroke="${col}" stroke-width="4" stroke-linecap="round"/><line x1="0" y1="-9" x2="5" y2="2" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
+    <line x1="0" y1="-22" x2="${-dir*14}" y2="-24" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>
+    <text x="0" y="-15" font-size="7" fill="#fff" text-anchor="middle" font-weight="900">${sym}</text></g>`}).join('');
+  show(`<div class="hud"><b>③ 줄다리기</b><span id="pt">1/3 라운드 · 팽팽!</span></div>
+  <div class="scene"><svg viewBox="0 0 360 210">
+   <defs><linearGradient id="sk3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#31204d"/><stop offset="1" stop-color="#e06a6a"/></linearGradient></defs>
+   <rect width="360" height="210" fill="url(#sk3)"/>
+   <rect x="120" y="140" width="120" height="70" fill="#0d0508"/>
+   <path d="M120,150 L130,170 L122,190 L132,210" fill="none" stroke="#a02040" stroke-width="2" opacity=".6"/>
+   <rect x="0" y="130" width="120" height="80" fill="#5a4636"/><rect x="0" y="130" width="120" height="8" fill="#7d6650"/>
+   <rect x="240" y="130" width="120" height="80" fill="#5a4636"/><rect x="240" y="130" width="120" height="8" fill="#7d6650"/>
+   <g id="act">
+    <line x1="-60" y1="106" x2="420" y2="106" stroke="#d9b36b" stroke-width="5"/>
+    <g id="flag"><line x1="180" y1="106" x2="180" y2="80" stroke="#fff" stroke-width="2"/><polygon points="180,80 200,86 180,92" fill="#ffd36b"/></g>
+    <g>${team(30,'#13b5a8','○',1)}</g><g>${team(300,'#ed1b76','△',-1)}</g>
+   </g>
+   <line x1="120" y1="125" x2="120" y2="140" stroke="#ffd36b" stroke-width="2" stroke-dasharray="3 2"/><line x1="240" y1="125" x2="240" y2="140" stroke="#ffd36b" stroke-width="2" stroke-dasharray="3 2"/>
+   <text x="60" y="30" fill="#fff" font-size="13" text-anchor="middle" font-weight="700">우리팀</text><text x="300" y="30" fill="#fff" font-size="13" text-anchor="middle" font-weight="700">상대팀</text>
+  </svg></div>
+  <div class="bar" style="margin:8px 0"><b id="pb" style="width:50%;background:linear-gradient(90deg,var(--pink),var(--teal))"></b></div>
+  <button class="tug" id="tugb">당겨!</button>
+  <div class="qbox" id="qb"></div>`,false);
+  const act=$('#act');
+  const say=m=>{const e=$('#pt');if(e)e.textContent=(st.round+1)+'/3 라운드 · '+m};
+  const nextQ=()=>{st.q=qGen();$('#qb').innerHTML=qHtml(st.q,'g3ans')};
+  window.g3ans=i=>{
+    if(st.over)return;
+    if(i===st.q.ok){st.p+=.2;sfx('ok');say('💪 정답! 확 끌어온다!')}
+    else{st.p-=.08;sfx('bad');say('😵 오답! 밧줄을 놓칠 뻔!')}
+    nextQ();
+  };
+  const tap=e=>{if(st.over)return;e.preventDefault();st.p+=.02;sfx('tap')};
+  $('#tugb').addEventListener('pointerdown',tap);
+  const key=e=>{if(e.code==='Space'){e.preventDefault();tap(e)}};
+  document.addEventListener('keydown',key);S.undo.push(()=>document.removeEventListener('keydown',key));
+  let last=performance.now();
+  const loop=now=>{
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(st.lock>0){st.lock-=dt}else{st.t+=dt;st.p-=(BASE[st.round]+st.t*0.0004)*dt}
+    if(st.p>1)st.p=1;if(st.p<-1)st.p=-1;
+    act.setAttribute('transform',`translate(${-st.p*40},0)`);
+    $('#pb').style.width=(50+st.p*50)+'%';
+    if(st.p>=1&&!st.over&&st.lock<=0){
+      if(st.round<2){st.round++;st.p=0;st.t=0;st.lock=1.2;sfx('win');say('🎉 라운드 승리! 상대가 더 세졌다');}
+      else{st.over=true;S.done=3;passScreen('겨우 승리했군.','상대팀이 절벽 아래로 떨어졌다! 3라운드를 모두 이겼다. "그러나 다음부터는 만만치 않을 걸세. 긴장하게."',g4Intro);return}
+    }
+    if(st.p<=-1&&!st.over){st.over=true;failScreen('탈락! 다시 한번 집중','끌려가서 절벽 아래로… "처음엔 그냥 버텨, 버티다 보면 기회가 생길 거야!"',g3Intro,'정답을 연달아 맞히는 것이 핵심!');return}
+    S.raf=requestAnimationFrame(loop);
+  };
+  nextQ();S.raf=requestAnimationFrame(loop);
+}
+
+/* ================= 4. 구슬치기 ================= */
+const G4=[
+ {e:'√81 + √(7²)',cnt:16,ex:'√81 = 9, √(7²) = 7 → 9 + 7 = 16'},
+ {e:'(√13)² − √((−4)²)',cnt:9,ex:'(√13)² = 13, √((−4)²) = 4 → 13 − 4 = 9'},
+ {e:'√169 + (−√10)² + √1',cnt:24,ex:'√169 = 13, (−√10)² = 10, √1 = 1 → 13 + 10 + 1 = 24'},
+ {e:'(√17)² + √(5²) − √4',cnt:20,ex:'(√17)² = 17, √(5²) = 5, √4 = 2 → 17 + 5 − 2 = 20'},
+ {e:'√196 − √((−3)²) + (−√8)²',cnt:19,ex:'√196 = 14, √((−3)²) = 3, (−√8)² = 8 → 14 − 3 + 8 = 19'}
+,{e:'√144 − √(6²) + (√3)²',cnt:9,ex:'√144 = 12, √(6²) = 6, (√3)² = 3 → 12 − 6 + 3 = 9'},{e:'(−√11)² + √225 − √9',cnt:23,ex:'(−√11)² = 11, √225 = 15, √9 = 3 → 11 + 15 − 3 = 23'},{e:'√256 − (√7)² + √((−2)²)',cnt:11,ex:'√256 = 16, (√7)² = 7, √((−2)²) = 2 → 16 − 7 + 2 = 11'}];
+const G4Q=q=>({html:`<div style="max-width:300px;margin:auto">${numFig(q.e,'식의 값은?')}</div><div class="story"><b>${q.e}</b> 의 값은?</div>`,ans:q.cnt,ex:q.ex});
+const MC=['#e53935','#1e88e5','#43a047','#fdd835','#8e24aa','#fb8c00'];
+const marbles=(n,max=40)=>Array.from({length:Math.min(n,max)},(_,i)=>`<span class="mb" style="background:radial-gradient(circle at 30% 30%,#fff,${MC[i%6]} 55%)"></span>`).join('');
+function marbleGame(shots,onEnd,lay){
+  const cv=$('#mgcv'),ctx=cv.getContext('2d');
+  const C={x:160,y:150},R=112,r=11;
+  const LAYS=[
+    ()=>[[0,0],[1,0],[-1,0],[.5,.87],[-.5,.87],[.5,-.87],[-.5,-.87]].map(([a,b])=>[160+a*25,105+b*25]),
+    ()=>[70,100,130,160,190,220,250].map(x=>[x,105]),
+    ()=>Array.from({length:7},(_,k)=>[160+58*Math.cos(k/7*6.2832),115+58*Math.sin(k/7*6.2832)]),
+    ()=>[[160,170],[135,145],[185,145],[110,120],[210,120],[85,95],[235,95]],
+    ()=>[[140,70],[205,70],[110,80],[150,115],[225,130],[95,150],[170,165]],
+    ()=>[[95,115],[120,125],[100,145],[225,115],[200,125],[220,145],[160,80]],
+    ()=>Array.from({length:7},(_,k)=>{const a=Math.PI*(1.12+k*0.126);return[160+84*Math.cos(a),150+84*Math.sin(a)]}),
+    ()=>[[160,110],[160,80],[160,52],[160,140],[130,110],[100,110],[190,110]]
+  ];
+  let bs=LAYS[(lay||0)%LAYS.length]().map(([x,y],i)=>({x,y,vx:0,vy:0,c:MC[i%6]}));
+  const sh={x:160,y:238,vx:0,vy:0,out:false};
+  let left=shots,got=0,flying=false,pull=null,over=false;
+  const info=()=>{const e=$('#mginfo');if(e)e.innerHTML=`남은 샷 <b>${left}</b> · 이번 판 획득 <b>${got}</b>개`};
+  const spd=m=>Math.hypot(m.vx,m.vy);
+  const mb=(m,col)=>{const g=ctx.createRadialGradient(m.x-3,m.y-3,2,m.x,m.y,r);g.addColorStop(0,'#fff');g.addColorStop(.35,col);g.addColorStop(1,'#000a');ctx.fillStyle=g;ctx.beginPath();ctx.arc(m.x,m.y,r,0,7);ctx.fill()};
+  const draw=()=>{
+    ctx.clearRect(0,0,320,320);
+    ctx.fillStyle='#caa064';ctx.beginPath();ctx.arc(C.x,C.y,R,0,7);ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.stroke();
+    ctx.strokeStyle='rgba(90,60,20,.25)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(C.x,C.y,R-24,0,7);ctx.stroke();
+    ctx.fillStyle='rgba(90,60,20,.45)';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('링 밖으로 밀어내면 내 구슬!',160,292);
+    bs.forEach(m=>mb(m,m.c));
+    if(!sh.out)mb(sh,'#ffd36b');
+    if(pull&&!flying&&!over){
+      const dx=sh.x-pull.x,dy=sh.y-pull.y,d=Math.hypot(dx,dy);
+      if(d>4){const pw=Math.min(d,90)/90,ux=dx/d,uy=dy/d;
+        ctx.strokeStyle=pw>.75?'#ff4d7d':'#ffd36b';ctx.lineWidth=3;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(sh.x,sh.y);ctx.lineTo(sh.x+ux*pw*170,sh.y+uy*pw*170);ctx.stroke();ctx.setLineDash([]);
+        ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sh.x,sh.y);ctx.lineTo(sh.x-ux*Math.min(d,90),sh.y-uy*Math.min(d,90));ctx.stroke();
+        ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('힘 '+Math.round(pw*100)+'%',sh.x,sh.y+36);}
+    }
+  };
+  const col=(a,b)=>{
+    const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=2*r||d===0)return;
+    const nx=dx/d,ny=dy/d,p=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny,ov=(2*r-d)/2;
+    a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
+    if(p>0){const j=p*.95;a.vx-=j*nx;a.vy-=j*ny;b.vx+=j*nx;b.vy+=j*ny;sfx('tap')}
+  };
+  const loop=()=>{
+    if(flying){
+      const all=sh.out?bs.slice():[...bs,sh];
+      for(let k=0;k<3;k++){
+        all.forEach(m=>{m.x+=m.vx/3;m.y+=m.vy/3});
+        for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)col(all[i],all[j]);
+      }
+      all.forEach(m=>{m.vx*=.975;m.vy*=.975;if(spd(m)<.12){m.vx=0;m.vy=0}});
+      bs=bs.filter(m=>{if(Math.hypot(m.x-C.x,m.y-C.y)>R+r){got++;sfx('ok');info();return false}return true});
+      if(!sh.out&&Math.hypot(sh.x-C.x,sh.y-C.y)>R+r){sh.out=true;sh.vx=sh.vy=0}
+      if(bs.every(m=>spd(m)===0)&&(sh.out||spd(sh)===0)){
+        flying=false;sh.x=160;sh.y=238;sh.vx=sh.vy=0;sh.out=false;
+        bs.forEach(m=>{if(Math.hypot(m.x-sh.x,m.y-sh.y)<2*r+2){m.y-=26}});
+        info();
+        if(left<=0||bs.length===0){over=true;setT(()=>onEnd(got),700)}
+      }
+    }
+    draw();S.raf=requestAnimationFrame(loop);
+  };
+  const pos=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*320/b.width,y:(e.clientY-b.top)*320/b.height}};
+  cv.addEventListener('pointerdown',e=>{if(flying||over||left<=0)return;pull=pos(e);cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(pull)pull=pos(e)});
+  cv.addEventListener('pointerup',()=>{
+    if(!pull)return;const dx=sh.x-pull.x,dy=sh.y-pull.y,d=Math.hypot(dx,dy);pull=null;
+    if(d<14)return;const v=Math.min(d,90)/90*13;sh.vx=dx/d*v;sh.vy=dy/d*v;flying=true;left--;info();sfx('click');
+  });
+  cv.addEventListener('pointercancel',()=>{pull=null});
+  info();S.raf=requestAnimationFrame(loop);
+}
+function g4Intro(){
+  window.__go=g4;
+  show(`<div class="big">⚪</div><h2 style="text-align:center">네 번째 게임<br>구슬치기</h2>
+  <div class="story">진짜 구슬치기다! 문제를 풀어 <b>튕길 기회</b>를 얻고, 직접 구슬을 튕겨 링 밖으로 밀어내자.</div>
+  <ul style="font-size:14px;padding-left:18px">
+   <li>매 판마다 문제가 나옵니다. <b>정답이면 3번, 오답이면 1번</b> 튕길 수 있어요.</li>
+   <li>금빛 구슬을 <b>뒤로 당겼다 놓으면</b> 반대 방향으로 날아갑니다. 멀리 당길수록 세게!</li>
+   <li>링 밖으로 밀려난 구슬이 <b>내 구슬</b>이 됩니다. (판마다 7개)</li>
+   <li><b>${G4.length}판</b>이 끝났을 때 구슬 <b>${Math.round(G4.length*3.5)}개 이상</b>을 모으면 통과!</li></ul>
+  <button class="btn wide" onclick="__go()">게임 시작</button>`);
+}
+function g4(){Music.set('marble');
+  const st={r:0,got:0},T=G4.length,GOAL=Math.round(G4.length*3.5);
+  const hud=()=>`<div class="hud"><b>④ 구슬치기 ${Math.min(st.r+1,T)}/${T}판</b><span>획득 ${st.got} / 목표 ${GOAL}개</span></div>`;
+  const res=ok=>{
+    const q=G4Q(G4[st.r]);stopTimer();sfx(ok?'ok':'bad');
+    const shots=ok?3:1;
+    show(`${hud()}<div class="story"><b>${ok?'정답! 구슬을 3번 튕길 수 있다.':'오답… 구슬을 1번만 튕길 수 있다.'}</b><br>${q.ex}</div><button class="btn wide" onclick="g4play(${shots})">구슬 튕기러 가기</button>`);
+  };
+  const ask=()=>{
+    const q=G4Q(G4[st.r]);
+    show(`${hud()}<div class="story">문제를 풀어라! <b>정답이면 구슬을 3번</b>, 오답이면 1번 튕길 수 있다.</div>${q.html}
+    <input id="sm" type="number" inputmode="numeric" placeholder="정답 입력"><div class="err" id="err"></div>
+    <button class="btn wide" onclick="g4chk()">확인</button>`);
+    startTimer(90,()=>res(false));
+  };
+  window.g4chk=()=>{const v=$('#sm').value.trim();if(v===''){$('#err').textContent='값을 입력하세요.';return}res(Number(v)===G4Q(G4[st.r]).ans)};
+  window.g4play=shots=>{
+    show(`${hud()}<canvas id="mgcv" width="320" height="320"></canvas><div class="story" id="mginfo" style="text-align:center"></div><p class="small" style="text-align:center;margin:0">화면을 뒤로 당겼다가 놓으세요! 링 밖으로 밀어낸 구슬이 내 구슬!</p>`);
+    marbleGame(shots,got=>{
+      st.got+=got;
+      show(`${hud()}<h2 style="text-align:center" class="${got>0?'grn':'red'}">이번 판 ${got}개 획득!</h2><div class="pile">${marbles(got,12)}</div><p style="text-align:center">누적 ${st.got}개 / 목표 ${GOAL}개</p><button class="btn wide" onclick="g4next()">계속</button>`);
+    },st.r);
+  };
+  window.g4next=()=>{
+    st.r++;
+    if(st.r>=T){
+      if(st.got>=GOAL){S.done=4;passScreen('통과! 구슬치기 달인!','구슬 '+st.got+'개를 땄다! "이제껏 운이었는가? 실력이었는가?"',g5Intro)}
+      else failScreen('탈락! 깐부 도와줘요.','구슬이 '+st.got+'개… 목표인 '+GOAL+'개에 모자란다.',g4Intro,'정답을 맞혀야 3번 튕길 수 있어요. 힘 조절이 중요!');
+    }else ask();
+  };
+  ask();
+}
+
+/* ================= 5. 징검다리 ================= */
+const B5=[
+  {fig:()=>numFig('√((−5)²)','값은?'),q:'√((−5)²)의 값은?',ok:'5',no:'−5'},
+  {fig:()=>numFig('√8 · √9','무리수는?'),q:'다음 중 무리수인 것은?',ok:'√8',no:'√9'},
+  {fig:()=>numFig('81','음의 제곱근은?'),q:'81의 음의 제곱근은?',ok:'−9',no:'9'},
+  {fig:()=>numFig('√7 ? 3','어느 쪽이 클까?'),q:'√7과 3 중 더 큰 수는?',ok:'3',no:'√7'},
+  {fig:()=>numFig('x² = 7','x는?'),q:'x² = 7 일 때, x의 값은?',ok:'±√7',no:'√7'},
+  {fig:()=>numFig('3 ? √10','어느 쪽이 클까?'),q:'3과 √10 중 더 큰 수는?',ok:'√10',no:'3'},
+  {fig:()=>numFig('−√25','값은?'),q:'−√25의 값은?',ok:'−5',no:'5'},
+  {fig:()=>numFig('√16 · π','무리수는?'),q:'다음 중 무리수인 것은?',ok:'π',no:'√16'},
+  {fig:()=>numFig('64','제곱근은?'),q:'64의 제곱근은?',ok:'±8',no:'8'},
+  {fig:()=>numFig('(−√3)²','값은?'),q:'(−√3)²의 값은?',ok:'3',no:'−3'},
+  {fig:()=>numFig('√2 ? 1.5','어느 쪽이 클까?'),q:'√2와 1.5 중 더 큰 수는?',ok:'1.5',no:'√2'},
+  {fig:()=>numFig('√(4/9) · √(2/3)','유리수는?'),q:'다음 중 유리수인 것은?',ok:'√(4/9)',no:'√(2/3)'}
+];
+function g5Intro(){
+  window.__go=g5;
+  show(`<div class="big">🪟</div><h2 style="text-align:center">다섯 번째 게임<br>징검다리</h2>
+  <div class="story">깊은 낭떠러지 위로 유리 징검다리가 놓여 있다. 한 줄에 유리 두 장, 하나는 강화 유리, 하나는 약한 유리!</div>
+  <ul style="font-size:14px;padding-left:18px">
+   <li>제한 시간(22초) 안에 문제를 풀고 <b>정답이 적힌 유리</b>를 밟으세요. 오답 유리는 깨집니다!</li>
+   <li>밟은 뒤에는 흔들리는 다리 위에서 <b>중심이 초록 구간에 올 때 점프!</b> 단계가 올라갈수록 구간은 좁아지고 빨라집니다.</li>
+   <li>🔦 <b>손전등 2개</b>: 안전한 유리를 비춰 줍니다. 어느 칸에 쓸지 잘 정하세요!</li>
+   <li>목숨은 <b>4개</b>. 다리는 모두 <b>8칸</b>입니다.</li></ul>
+  <button class="btn wide" onclick="__go()">게임 시작</button>`);
+}
+function g5(){Music.set('bridge');
+  const N=B5.length,LV=4;
+  const st={i:0,lives:LV,lamp:2,sides:B5.map(()=>Math.random()<.5?0:1),lock:false,hint:false};
+  const H=N*40+100,ry=r=>H-45-(r+1)*40;
+  const bridge=(fall,bk)=>{
+    let s='';
+    for(let r=0;r<N;r++){
+      const y=ry(r);
+      [0,1].forEach(c=>{
+        const x=c?190:90;let f='rgba(127,214,232,.28)',stk='#9be3f2',ex='';
+        if(r<st.i&&st.sides[r]===c){f='rgba(19,181,168,.65)';stk='#fff'}
+        if(bk&&bk[0]===r&&bk[1]===c){f='rgba(60,60,80,.35)';stk='#555';ex=`<path d="M${x+8},${y+4} L${x+30},${y+16} L${x+22},${y+24} L${x+50},${y+30} M${x+70},${y+4} L${x+50},${y+18}" stroke="#aaa" fill="none" stroke-width="2"/>`}
+        s+=`<rect x="${x}" y="${y}" width="80" height="32" rx="6" fill="${f}" stroke="${stk}" stroke-width="2"/><path d="M${x+8},${y+5} L${x+22},${y+5} L${x+10},${y+26}Z" fill="rgba(255,255,255,.18)"/>${ex}`;
+      });
+    }
+    const k=st.i,ax=k===0?180:(st.sides[k-1]?230:130),ay=k===0?H-47:ry(k-1)+26;
+    return `<svg viewBox="0 0 360 ${H}" style="background:linear-gradient(#10101c,#2b0f2d)"><rect x="60" y="${H-45}" width="240" height="45" fill="#3a3040"/><rect x="60" y="-1" width="240" height="38" fill="#3a3040"/>
+      <text x="180" y="25" fill="#ffd36b" font-size="12" text-anchor="middle" font-weight="700">GOAL</text>${s}<g class="${fall?'fallAv':'bob'}">${avatar(ax,ay,1.2)}</g></svg>`;
+  };
+  const hud=()=>`<div class="hud"><b>⑤ 징검다리 ${Math.min(st.i+1,N)}/${N}칸</b><span class="hearts">${'❤️'.repeat(st.lives)}${'🖤'.repeat(LV-st.lives)} 🔦${st.lamp}</span></div>`;
+  const sc=(f,bk)=>`<div class="scene" style="max-width:300px;margin:8px auto 0">${bridge(f,bk)}</div>`;
+  const render=()=>{
+    const b=B5[st.i];st.lock=false;st.hint=false;
+    show(`${hud()}
+    <div class="qbox"><div class="qrow"><div class="fg" style="width:38%">${b.fig()}</div><div class="qt">${b.q}</div></div></div>
+    <div class="glass" id="gl"><button onclick="g5go(0)">◀ 왼쪽<br>${st.sides[st.i]===0?b.ok:b.no}</button><button onclick="g5go(1)">오른쪽 ▶<br>${st.sides[st.i]===1?b.ok:b.no}</button></div>
+    <button class="btn ghost wide" id="lampb" style="margin-top:0" onclick="g5lamp()">🔦 손전등 사용 (남은 ${st.lamp}개) — 안전한 유리를 비춘다</button>
+    ${sc(false)}`);
+    startTimer(22,()=>{if(!st.lock){st.lock=true;fall(null)}});
+  };
+  window.g5lamp=()=>{
+    if(st.lock||st.lamp<=0||st.hint)return;st.lamp--;st.hint=true;sfx('ok');
+    const b=$('#gl').children[st.sides[st.i]];b.style.borderColor='#ffd36b';b.style.boxShadow='0 0 20px #ffd36b';
+    $('#lampb').textContent='🔦 비췄다! (남은 '+st.lamp+'개)';
+  };
+  const fall=c=>{
+    sfx('crack');st.lives--;
+    if(st.lives<=0){failScreen('탈락! 안돼.','"으아 떨어진다! 살려줘!"',g5Intro,'문제를 다시 꼼꼼히 풀어 보세요. 유리판의 위치는 바뀝니다!');return}
+    const bk=[st.i,c===null?1-st.sides[st.i]:c];st.sides[st.i]=Math.random()<.5?0:1;
+    show(`${hud()}${sc(true,bk)}<div class="story">쨍그랑! 유리가 깨졌다. 다행히 줄에 매달려 한 번 더 기회를 얻었다. (남은 목숨 ${st.lives})</div><button class="btn wide" onclick="g5re()">다시 도전</button>`);
+    stopTimer();
+  };
+  window.g5go=c=>{if(st.lock)return;st.lock=true;stopTimer();if(c===st.sides[st.i])jump();else fall(c)};
+  window.g5re=()=>render();
+  const jump=()=>{
+    const w=Math.max(.16,.38-st.i*.03),zc=.2+Math.random()*.6,sp=1.4+st.i*.18;
+    show(`${hud()}<div class="story">강화 유리를 밟았다! 다리가 흔들린다. <b>흰 막대가 초록 구간에 들어올 때</b> 점프!</div>
+      <div class="meter"><div class="zone" style="left:${(zc-w/2)*100}%;width:${w*100}%"></div><div class="cur" id="cu"></div></div>
+      <button class="tug" id="jb">점프! 🦘</button>${sc(false)}`);
+    const t0=performance.now();let done=false;
+    const pos=()=>.5+.5*Math.sin((performance.now()-t0)/1000*sp*2.2);
+    const frame=()=>{const e=$('#cu');if(e)e.style.left=(pos()*100-1)+'%';S.raf=requestAnimationFrame(frame)};
+    S.raf=requestAnimationFrame(frame);
+    $('#jb').addEventListener('pointerdown',e=>{
+      e.preventDefault();if(done)return;done=true;const p=pos();cancelAnimationFrame(S.raf);
+      if(Math.abs(p-zc)<=w/2){
+        sfx('ok');$('#jb').textContent='✅ 착지 성공!';st.i++;
+        if(st.i>=N){S.done=5;setT(()=>{show(`${hud()}${sc(false)}<div class="story">모든 유리를 건넜다!</div>`);setT(()=>passScreen('통과!','"대박, 역시 수학을 열심히 공부하니 1/'+Math.pow(2,N)+'의 확률을 뚫고 통과하는군!"',g6Intro),900)},500);return}
+        setT(render,600);
+      }else{
+        sfx('crack');st.lives--;$('#jb').textContent='💥 미끄러졌다!';
+        if(st.lives<=0){setT(()=>failScreen('탈락! 안돼.','"으아 떨어진다! 살려줘!"',g5Intro,'점프 타이밍이 중요해요!'),600);return}
+        st.sides[st.i]=Math.random()<.5?0:1;
+        setT(()=>show(`${hud()}${sc(true)}<div class="story">타이밍을 놓쳐 미끄러졌다! 목숨을 하나 잃고 이 칸에서 다시 도전한다. (남은 목숨 ${st.lives})</div><button class="btn wide" onclick="g5re()">다시 도전</button>`),500);
+      }
+    });
+  };
+  render();
+}
+
+/* ================= 6. 오징어 게임 (마지막 대결) ================= */
+function sqrtFig(step){
+  const W='<svg viewBox="0 0 360 170"><rect width="360" height="170" fill="#0d0d14"/>';
+  const card=(x,y,t)=>`<rect x="${x}" y="${y}" width="96" height="48" rx="10" fill="#1b1730" stroke="#ed1b76" stroke-width="2"/><text x="${x+48}" y="${y+31}" text-anchor="middle" font-size="22" font-weight="900" fill="#ffe08a">${t}</text>`;
+  if(step===1)return W+`<rect x="130" y="18" width="100" height="100" fill="rgba(19,181,168,.35)" stroke="#fff" stroke-width="3"/>
+    <text x="180" y="76" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">넓이 169</text>
+    <text x="180" y="138" text-anchor="middle" font-size="22" font-weight="900" fill="#ffd36b">x</text><text x="246" y="74" font-size="22" font-weight="900" fill="#ffd36b">x</text>
+    <text x="180" y="160" text-anchor="middle" font-size="12" fill="#9b9bb4">x² = 169, x &gt; 0</text></svg>`;
+  if(step===2)return W+card(20,16,'√4')+card(132,16,'√7')+card(244,16,'0.5')+card(20,84,'π')+card(132,84,'√(1/4)')+card(244,84,'√12')+`</svg>`;
+  const nl=(a,b,x)=>{let s=`<line x1="20" y1="100" x2="345" y2="100" stroke="#aaa" stroke-width="2"/>`;for(let v=a;v<=b;v++)s+=`<line x1="${x(v)}" y1="92" x2="${x(v)}" y2="108" stroke="#fff" stroke-width="2"/><text x="${x(v)}" y="128" text-anchor="middle" font-size="16" fill="#fff">${v}</text>`;return s};
+  if(step===5)return W+`<rect x="20" y="40" width="320" height="80" rx="14" fill="#1b1730" stroke="#ed1b76" stroke-width="3"/><text x="180" y="92" text-anchor="middle" font-size="24" font-weight="900" fill="#ffe08a">√((−7)²) + (−√5)² − √16</text></svg>`;
+  if(step>=6){const x=v=>20+(v-3)*46;return W+nl(3,10,x)+`<circle cx="${x(Math.sqrt(10))}" cy="100" r="6" fill="#ed1b76"/><circle cx="${x(Math.sqrt(90))}" cy="100" r="6" fill="#ed1b76"/><text x="${x(Math.sqrt(10))}" y="80" text-anchor="middle" font-size="16" font-weight="900" fill="#ffd36b">√10</text><text x="${x(Math.sqrt(90))}" y="80" text-anchor="middle" font-size="16" font-weight="900" fill="#ffd36b">√90</text></svg>`}
+  if(step===3){const x=v=>30+v*75;
+    return W+nl(0,4,x)+`<rect x="${x(1)}" y="70" width="${x(3)-x(1)}" height="30" fill="rgba(237,27,118,.4)"/><text x="${(x(1)+x(3))/2}" y="62" text-anchor="middle" font-size="20" font-weight="900" fill="#ffd36b">1 &lt; √a &lt; 3</text></svg>`}
+  const x=v=>30+(v-4)*100;
+  return W+nl(4,7,x)+`<circle cx="${x(Math.sqrt(30))}" cy="100" r="7" fill="#ed1b76"/><text x="${x(Math.sqrt(30))}" y="78" text-anchor="middle" font-size="20" font-weight="900" fill="#ffd36b">√30</text>
+    <text x="180" y="156" text-anchor="middle" font-size="12" fill="#9b9bb4">5² = 25 , 6² = 36</text></svg>`;
+}
+function g6Intro(){
+  window.__go=g6;
+  show(`<div class="big">🦑</div><h2 style="text-align:center">마지막 여섯 번째 게임<br>오징어 게임</h2>
+  <div class="story">드디어 마지막이다. 눈앞에 √ 가면의 <b>수학 마왕</b>이 나타났다. 제곱근과 무리수, 수직선 위의 수로 마왕을 쓰러뜨려라!</div>
+  <ul style="font-size:14px;padding-left:18px">
+   <li>마왕의 <b>공격 게이지</b>가 계속 줄어듭니다. 0이 되면 반격을 받아요!</li>
+   <li>정답이면 공격! <b>연속 2번 정답마다 🛡방어막</b> 1개(최대 2개)를 얻고, <b>3콤보 이상이면 ⚡크리티컬</b>(피해 2배)!</li>
+   <li>오답이면 반격! 방어막이 먼저 막아 주고, 없으면 하트(4개)가 깎입니다. 콤보도 끊겨요.</li>
+   <li>마왕 체력이 절반 이하가 되면 <b>분노 모드</b>: 게이지가 더 빨리 줄어요!</li></ul>
+  <button class="btn wide" onclick="__go()">대결 시작</button>`);
+}
+function g6(){Music.set('boss');
+  const STEPS=[
+    {q:'x² = 169 이고 x > 0 일 때, x의 값은?',ans:13,hint:'169의 양의 제곱근: 13² = 169'},
+    {q:'√4, √7, 0.5, π, √(1/4), √12 중 무리수는 모두 몇 개인가?',ans:3,hint:'√4 = 2, √(1/4) = 1/2, 0.5는 유리수. 나머지 √7, π, √12가 무리수'},
+    {q:'1 < √a < 3 을 만족하는 자연수 a는 모두 몇 개인가?',ans:7,hint:'1² < a < 3² → 1 < a < 9 → a = 2, 3, …, 8'},
+    {q:'√30 보다 작은 가장 큰 자연수와 √30 보다 큰 가장 작은 자연수의 합은?',ans:11,hint:'5² = 25 < 30 < 36 = 6² → 5 < √30 < 6 → 5 + 6'},
+    {q:'√((−7)²) + (−√5)² − √16 의 값은?',ans:8,hint:'7 + 5 − 4'},
+    {q:'√10보다 크고 √90보다 작은 정수는 모두 몇 개인가?',ans:6,hint:'3 < √10 < 4, 9 < √90 < 10 → 정수는 4, 5, 6, 7, 8, 9'},
+  {q:'√a가 자연수가 되는 두 자리 자연수 a는 모두 몇 개인가?',ans:6,hint:'a = 4², 5², …, 9² (16, 25, 36, 49, 64, 81)',fig:`${numFig('√a = 자연수','두 자리 자연수 a')}`},
+  {q:'3 < √x < 4 를 만족하는 자연수 x 중 가장 큰 수는?',ans:15,hint:'9 < x < 16 → x = 10, …, 15',fig:`${numFig('3 < √x < 4','가장 큰 x')}`},
+  {q:'√150의 정수 부분을 a, √20의 정수 부분을 b라 할 때, a + b의 값은?',ans:16,hint:'12² = 144 < 150 < 169 → a = 12, 4² = 16 < 20 < 25 → b = 4',fig:`${numFig('√150  ·  √20','정수 부분의 합')}`}
+];
+  const N=STEPS.length;
+  const st={i:0,hp:N,me:4,shield:0,combo:0,wrong:0,g:0,gmax:30};
+  const bossG=hit=>`<g transform="translate(278,150)"><g class="${hit?'bossHit':''}">
+    <path d="M-34,0 L-26,-60 Q0,-80 26,-60 L34,0Z" fill="#1c1c2e" stroke="#444" stroke-width="2"/>
+    <circle cx="0" cy="-72" r="20" fill="#e8e8f0"/><text x="0" y="-62" text-anchor="middle" font-size="26" font-weight="900" fill="#ed1b76">√</text>
+    <circle cx="-22" cy="-30" r="5" fill="${st.hp<=N/2?'#ff9100':'#ff1744'}"/><circle cx="22" cy="-30" r="5" fill="${st.hp<=N/2?'#ff9100':'#ff1744'}"/></g></g>`;
+  const fx=k=>k==='me'?`<circle cx="125" cy="108" r="9" fill="#ffd36b"><animate attributeName="cx" from="125" to="255" dur=".45s" fill="freeze"/></circle>`:k==='boss'?`<circle cx="250" cy="108" r="11" fill="#ff1744"><animate attributeName="cx" from="250" to="105" dur=".45s" fill="freeze"/></circle>`:'';
+  const setErr=m=>{const e=$('#err');if(e)e.textContent=m};
+  const render=(k,keep,msg)=>{
+    const s=STEPS[st.i];st.gmax=st.hp>N/2?30:20;st.g=st.gmax;
+    show(`<div class="hud"><b>⑥ 최후의 대결 ${st.i+1}/${N}</b><span class="hearts">${'❤️'.repeat(st.me)}${'🖤'.repeat(4-st.me)} ${'🛡'.repeat(st.shield)}</span></div>
+    <div class="scene"><svg viewBox="0 0 360 170"><rect width="360" height="170" fill="#16101f"/>
+     <circle cx="180" cy="175" r="150" fill="none" stroke="#2f2442" stroke-width="3"/>
+     <circle cx="60" cy="40" r="16" fill="none" stroke="#4b2d5f" stroke-width="4"/><polygon points="180,22 198,54 162,54" fill="none" stroke="#4b2d5f" stroke-width="4"/><rect x="298" y="22" width="30" height="30" fill="none" stroke="#4b2d5f" stroke-width="4"/>
+     <rect x="0" y="152" width="360" height="18" fill="#241a33"/>
+     ${avatar(70,152,1.7,1)}${bossG(k==='me')}${fx(k)}
+    </svg></div>
+    <div class="row" style="margin:8px 0 2px;align-items:center"><span class="small" style="flex:0 0 auto;min-width:0">마왕 체력${st.hp<=N/2?' 😡':''}</span><div class="bar" style="flex:1"><b style="width:${Math.max(0,st.hp)/N*100}%;background:var(--pink)"></b></div></div>
+    <div class="row" style="margin:2px 0 6px;align-items:center"><span class="small" style="flex:0 0 auto;min-width:0">공격 게이지</span><div class="bar" style="flex:1"><b id="gb" style="width:100%;background:#ff9100"></b></div><span class="small" id="gt" style="flex:0 0 auto;min-width:0">${st.g}초</span></div>
+    <div class="small" style="text-align:center">🔥 콤보 ${st.combo} · 2콤보마다 🛡 · 3콤보부터 ⚡크리티컬</div>
+    <div class="scene" style="background:#0d0d14;margin-top:6px"><div style="max-width:380px;margin:auto">${s.fig||sqrtFig(st.i+1)}</div></div>
+    <div class="story" style="margin-top:8px"><b>${s.q}</b></div>
+    <input id="a" type="number" inputmode="numeric" placeholder="정답 입력">
+    <div class="err" id="err">${msg||(st.wrong>=1?'💡 힌트: '+s.hint:'')}</div>
+    <button class="btn wide" onclick="g6go()">공격!</button>`);
+    if(keep)$('#a').value=keep;
+    setI(()=>{st.g--;const gb=$('#gb');if(gb){gb.style.width=Math.max(0,st.g)/st.gmax*100+'%';gb.style.background=st.g<=6?'#ff1744':'#ff9100'}const gt=$('#gt');if(gt)gt.textContent=Math.max(0,st.g)+'초';if(st.g<=0)bossHit('time')},1000);
+  };
+  const bossHit=why=>{
+    const keep=($('#a')||{}).value||'';const s=STEPS[st.i];
+    st.combo=0;
+    if(st.shield>0){st.shield--;sfx('click');render('boss',keep,'🛡 방어막이 마왕의 공격을 막았다!');return}
+    st.me--;sfx('bad');
+    if(st.me<=0){failScreen('마지막 관문, 실패!','마왕의 일격에 쓰러졌다… "아직 끝나지 않았네. 침착하게 다시 생각해보시게."',g6Intro,'콤보로 방어막을 모으고, 게이지를 잘 보세요!');return}
+    render('boss',keep,(why==='time'?'⏰ 시간 초과! 마왕의 공격을 받았다! ':'❌ 오답! 마왕의 반격! ')+'💡 힌트: '+s.hint);
+  };
+  window.g6go=()=>{
+    const v=$('#a').value.trim();if(v==='')return;
+    const s=STEPS[st.i];
+    if(Number(v)===s.ans){
+      const crit=st.combo>=2;st.combo++;if(st.combo%2===0&&st.shield<2)st.shield++;
+      st.hp-=crit?2:1;st.i++;st.wrong=0;sfx(crit?'win':'hit');
+      if(st.hp<=0||st.i>=N){
+        S.done=6;S.t1=new Date();
+        show(`<div class="scene"><svg viewBox="0 0 360 120"><rect width="360" height="120" fill="#16101f"/>${avatar(180,100,2.2,1)}<text x="180" y="30" text-anchor="middle" fill="#ffd36b" font-size="20" font-weight="900">마왕 격파!</text></svg></div>`,false);
+        setT(end,1200);return;
+      }
+      render('me','',crit?'⚡ 크리티컬! 피해 2배!':'💥 명중!');
+    }else{st.wrong++;bossHit('wrong')}
+  };
+  render('','','');
+}
+
+/* ================= 종료 ================= */
+function end(){Music.set('win');
+  const t1=S.t1||new Date();
+  const sec=Math.round((t1-S.t0)/1000);
+  const clock=`${pad(t1.getHours())}:${pad(t1.getMinutes())}:${pad(t1.getSeconds())}`;
+  sfx('win');
+  show(`<div class="cert">
+   <svg viewBox="0 0 200 120" style="width:220px;display:block;margin:0 auto">
+    <defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#d4a017"/></linearGradient></defs>
+    <path d="M70,20 H130 V55 Q130,85 100,88 Q70,85 70,55Z" fill="url(#gd)"/><path d="M70,28 H52 Q52,58 74,64 M130,28 H148 Q148,58 126,64" fill="none" stroke="#d4a017" stroke-width="5"/>
+    <rect x="92" y="88" width="16" height="12" fill="#d4a017"/><rect x="76" y="100" width="48" height="10" rx="3" fill="#b8860b"/>
+    <text x="100" y="62" text-anchor="middle" font-size="22" fill="#7a5600" font-weight="900">√</text>
+    ${avatar(30,108,1.2,1)}${avatar(170,108,1.2,-1,'#ed1b76')}</svg>
+   <h2 style="color:var(--gold);margin:6px 0">오징어게임 통과!! 우승을 축하합니다.</h2>
+   <div class="small">제곱근과 실수 서바이벌 우승 인증서</div>
+   <div class="nm">${S.id} ${S.name.replace(/[<>&"]/g,'')}</div>
+   <div>통과 시각 <b>${clock}</b></div>
+   <div>걸린 시간 <b>${Math.floor(sec/60)}분 ${sec%60}초</b> · 탈락 횟수 <b>${S.fails}회</b></div>
+  </div>
+  <div class="story">"살아 돌아온 걸 축하하네! 끈질기게 살아남은 당신을 위해 만찬을 준비했지. 다만 눈으로 즐기게!" 🍱</div>
+  <p class="small">이 화면을 캡처해서 선생님께 보여주세요. 통과 시각으로 4·5·6번째 통과자를 확인합니다. 오늘의 소감도 선생님께 한마디 전해 주세요!</p>
+  <button class="btn ghost wide" onclick="S.done=0;S.fails=0;intro()">처음부터 다시 하기</button>`);
+  S.done=6;setProg();
+}
+
+intro();
+(function(){const b=document.getElementById('mbtn');if(b)b.textContent=Music.on?'🔊':'🔇'})();
+</script>
+</body>
+</html>
