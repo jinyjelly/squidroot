@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>제곱근과 실수로 오징어게임 통과하기</title>
+<title>수학 서바이벌: 제곱근과 실수</title>
 <style>
 :root{--pink:#ed1b76;--teal:#13b5a8;--bg:#0b0b10;--card:#171722;--line:#2c2c40;--txt:#f4f4f8;--mute:#9b9bb4;--gold:#ffd36b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -394,8 +394,8 @@ function intro(){
    <rect x="20" y="186" width="320" height="24" rx="12" fill="rgba(0,0,0,.35)"/>
    <text x="180" y="203" text-anchor="middle" fill="#fff" font-size="12">6개의 게임을 통과하라</text>
   </svg>
-  <h2 style="text-align:center;margin-top:12px">'제곱근과 실수'로<br>오징어게임 통과하기</h2>
-  <div class="story">오늘은 오징어게임이다. 6개의 게임을 모두 통과하면 우승! 수학 실력으로 살아남아라.</div>
+  <h2 style="text-align:center;margin-top:12px">수학 서바이벌<br>'제곱근과 실수'</h2>
+  <div class="story">오늘은 수학 서바이벌이다. 6개의 게임을 모두 통과하면 우승! 수학 실력으로 살아남아라.</div>
   <ul class="small" style="margin:6px 0;padding-left:18px"><li>게임마다 실제로 직접 플레이합니다 (탭·터치·드래그).</li><li>탈락해도 같은 게임에 다시 도전할 수 있습니다.</li><li>종이와 연필을 준비하세요. 계산기는 금지!</li></ul>
   <button class="btn wide" onclick="contract()">게임 참가하기</button>`);
 }
@@ -902,7 +902,7 @@ function g5(){Music.set('bridge');
   render();
 }
 
-/* ================= 6. 오징어 게임 (마지막 대결) ================= */
+/* ================= 6. 최후의 대결 ================= */
 function sqrtFig(step){
   const W='<svg viewBox="0 0 360 170"><rect width="360" height="170" fill="#0d0d14"/>';
   const card=(x,y,t)=>`<rect x="${x}" y="${y}" width="96" height="48" rx="10" fill="#1b1730" stroke="#ed1b76" stroke-width="2"/><text x="${x+48}" y="${y+31}" text-anchor="middle" font-size="22" font-weight="900" fill="#ffe08a">${t}</text>`;
@@ -922,7 +922,7 @@ function sqrtFig(step){
 }
 function g6Intro(){
   window.__go=g6;
-  show(`<div class="big">🦑</div><h2 style="text-align:center">마지막 여섯 번째 게임<br>오징어 게임</h2>
+  show(`<div class="big">🦑</div><h2 style="text-align:center">마지막 여섯 번째 게임<br>최후의 대결</h2>
   <div class="story">드디어 마지막이다. 눈앞에 √ 가면의 <b>수학 마왕</b>이 나타났다. 제곱근과 무리수, 수직선 위의 수로 마왕을 쓰러뜨려라!</div>
   <ul style="font-size:14px;padding-left:18px">
    <li>마왕의 <b>공격 게이지</b>가 계속 줄어듭니다. 0이 되면 반격을 받아요!</li>
@@ -1009,7 +1009,7 @@ function end(){Music.set('win');
     <rect x="92" y="88" width="16" height="12" fill="#d4a017"/><rect x="76" y="100" width="48" height="10" rx="3" fill="#b8860b"/>
     <text x="100" y="62" text-anchor="middle" font-size="22" fill="#7a5600" font-weight="900">√</text>
     ${avatar(30,108,1.2,1)}${avatar(170,108,1.2,-1,'#ed1b76')}</svg>
-   <h2 style="color:var(--gold);margin:6px 0">오징어게임 통과!! 우승을 축하합니다.</h2>
+   <h2 style="color:var(--gold);margin:6px 0">수학 서바이벌 통과!! 우승을 축하합니다.</h2>
    <div class="small">제곱근과 실수 서바이벌 우승 인증서</div>
    <div class="nm">${S.id} ${S.name.replace(/[<>&"]/g,'')}</div>
    <div>통과 시각 <b>${clock}</b></div>
